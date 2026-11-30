@@ -1,5 +1,5 @@
 import 'dart:io' show Platform;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:bro_app/src/features/auth/presentation/auth_screen.dart';
 import 'package:bro_app/src/features/home/presentation/home_screen.dart';
 import 'package:bro_app/src/features/onboarding/presentation/onboarding_screen.dart';
@@ -14,8 +14,14 @@ import 'package:bro_app/src/core/theme/app_theme.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:bro_app/src/core/services/push_notification_service.dart';
 
-// Switch between local Supabase and remote Supabase
-const bool kUseLocalSupabase = bool.fromEnvironment('USE_LOCAL_SUPABASE', defaultValue: true);
+// Switch between local Supabase and remote Supabase:
+// - Debug Mode (Local Development / Emulator): connects to local Docker Supabase
+// - Release Mode (Downloaded APK for users): connects to production Supabase Cloud
+const bool? _overrideUseLocal = bool.hasEnvironment('USE_LOCAL_SUPABASE')
+    ? bool.fromEnvironment('USE_LOCAL_SUPABASE')
+    : null;
+
+bool get kUseLocalSupabase => _overrideUseLocal ?? kDebugMode;
 
 const String _remoteSupabaseUrl = 'https://pgrtiirtkoaxnpnybmuw.supabase.co';
 const String _remoteSupabaseAnonKey =

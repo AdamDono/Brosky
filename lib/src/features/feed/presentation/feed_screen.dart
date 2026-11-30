@@ -1,4 +1,5 @@
 import 'package:bro_app/src/features/feed/presentation/widgets/bro_post_card.dart';
+import 'package:bro_app/src/features/checkin/presentation/daily_checkin_card.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -229,8 +230,9 @@ class _FeedScreenState extends State<FeedScreen>
                   child: _displayPosts.isEmpty
                       ? ListView(
                           children: [
+                            const DailyCheckinCard(),
                             SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.5,
+                              height: MediaQuery.of(context).size.height * 0.4,
                               child: Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -253,17 +255,21 @@ class _FeedScreenState extends State<FeedScreen>
                           controller: _scrollController,
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: const EdgeInsets.only(bottom: 20),
-                          itemCount: _displayPosts.length + (_isLoadingMore ? 1 : 0),
+                          itemCount: 1 + _displayPosts.length + (_isLoadingMore ? 1 : 0),
                           itemBuilder: (context, index) {
-                            if (index == _displayPosts.length) {
+                            if (index == 0) {
+                              return const DailyCheckinCard();
+                            }
+                            final postIndex = index - 1;
+                            if (postIndex == _displayPosts.length) {
                               return const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 20),
                                 child: Center(child: CircularProgressIndicator(color: Color(0xFF14B8A6), strokeWidth: 2)),
                               );
                             }
                             return BroPostCard(
-                              key: ValueKey(_displayPosts[index]['id']),
-                              post: _displayPosts[index]
+                              key: ValueKey(_displayPosts[postIndex]['id']),
+                              post: _displayPosts[postIndex]
                             );
                           },
                         ),

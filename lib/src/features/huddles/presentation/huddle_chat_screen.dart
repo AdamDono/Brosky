@@ -1,4 +1,6 @@
 import 'package:bro_app/src/features/feed/presentation/public_profile_screen.dart';
+import 'package:bro_app/src/features/huddles/presentation/widgets/huddle_event_banner.dart';
+import 'package:bro_app/src/features/huddles/presentation/widgets/create_huddle_event_modal.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +36,23 @@ class _HuddleChatScreenState extends State<HuddleChatScreen> {
   bool _isInVoice = false;
   bool _isMuted = false;
   bool _isSpeaker = true;
+
+  // Pinned Event State Key
+  final GlobalKey<HuddleEventBannerState> _eventBannerKey = GlobalKey<HuddleEventBannerState>();
+
+  void _showCreateEventModal() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => CreateHuddleEventModal(
+        huddleId: widget.huddleId,
+        onEventCreated: () {
+          _eventBannerKey.currentState?.refreshEvent();
+        },
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -301,6 +320,11 @@ class _HuddleChatScreenState extends State<HuddleChatScreen> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.event_available_rounded, color: Color(0xFF14B8A6), size: 22),
+            tooltip: 'Drop Squad Event',
+            onPressed: _showCreateEventModal,
+          ),
+          IconButton(
             icon: HugeIcon(
               icon: HugeIcons.strokeRoundedMic01,
               color: _isInVoice ? const Color(0xFF14B8A6) : const Color(0xFF94A3B8),
@@ -316,6 +340,11 @@ class _HuddleChatScreenState extends State<HuddleChatScreen> {
       ),
       body: Column(
         children: [
+          HuddleEventBanner(
+            key: _eventBannerKey,
+            huddleId: widget.huddleId,
+            onDropEventRequested: _showCreateEventModal,
+          ),
           StreamBuilder<List<Map<String, dynamic>>>(
             stream: Supabase.instance.client
                 .from('huddle_voice_members')

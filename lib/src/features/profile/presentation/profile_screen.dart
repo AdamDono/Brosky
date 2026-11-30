@@ -288,6 +288,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     },
                   ),
 
+                  _buildStat('Streak', '🔥 ${_profile?['streak_count'] ?? 0}d'),
                   _buildStat('Vibe', '${(_profile?['vibes'] as List?)?.length ?? 0}'),
                 ],
               ),
